@@ -1,0 +1,3099 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Basewinner Season Simulation Center</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #ececec;
+            color: #111;
+
+            font-family:
+                "JetBrains Mono",
+                Consolas,
+                Monaco,
+                monospace;
+
+            font-size: 14px;
+        }
+
+        .page {
+            width: min(1500px, 96%);
+            margin: 24px auto 60px auto;
+        }
+
+
+        /* ====================================================
+           HEADER
+           ==================================================== */
+
+        .header {
+            background: #fff;
+            border: 1px solid #b7b7b7;
+
+            padding: 20px 22px;
+            margin-bottom: 14px;
+        }
+
+        .title {
+            margin: 0;
+
+            font-size: 27px;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        .subtitle {
+            color: #555;
+
+            margin-top: 6px;
+            line-height: 1.5;
+        }
+
+        .purple {
+            color: #6d28d9;
+        }
+
+
+        /* ====================================================
+           TOOLBAR
+           ==================================================== */
+
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+
+            gap: 10px;
+
+            align-items: center;
+
+            background: #fff;
+            border: 1px solid #b7b7b7;
+
+            padding: 12px 14px;
+            margin-bottom: 14px;
+        }
+
+        .toolbar label {
+            font-weight: 700;
+        }
+
+        select,
+        button {
+            font-family: inherit;
+            font-size: 13px;
+
+            padding: 7px 10px;
+
+            border: 1px solid #999;
+
+            background: #fff;
+            color: #111;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #f3edff;
+        }
+
+        button.active {
+            background: #6d28d9;
+            color: white;
+            border-color: #6d28d9;
+        }
+
+        .toolbar-divider {
+            width: 1px;
+            height: 28px;
+
+            background: #ccc;
+
+            margin: 0 2px;
+        }
+
+        .scope-select {
+            display: none;
+        }
+
+        .scope-select.active {
+            display: inline-block;
+        }
+
+        .status {
+            margin-left: auto;
+
+            color: #555;
+            font-size: 12px;
+        }
+
+
+        /* ====================================================
+           SUMMARY CARDS
+           ==================================================== */
+
+        .summary-strip {
+            display: grid;
+
+            grid-template-columns:
+                repeat(4, 1fr);
+
+            gap: 10px;
+
+            margin-bottom: 14px;
+        }
+
+        .summary-card {
+            background: #fff;
+            border: 1px solid #b7b7b7;
+
+            padding: 12px 14px;
+        }
+
+        .summary-label {
+            color: #666;
+
+            font-size: 11px;
+            text-transform: uppercase;
+
+            margin-bottom: 5px;
+        }
+
+        .summary-value {
+            font-size: 17px;
+            font-weight: 800;
+        }
+
+
+        /* ====================================================
+           SECTIONS
+           ==================================================== */
+
+        .section {
+            background: #fff;
+
+            border: 1px solid #b7b7b7;
+
+            margin-bottom: 16px;
+        }
+
+        .section-header {
+            padding: 10px 12px;
+
+            border-bottom:
+                1px solid #b7b7b7;
+
+            background: #f6f6f6;
+
+            display: flex;
+
+            justify-content:
+                space-between;
+
+            align-items: center;
+        }
+
+        .section-title {
+            margin: 0;
+
+            font-size: 15px;
+            color: #6d28d9;
+            font-weight: 800;
+        }
+
+        .section-note {
+            color: #666;
+            font-size: 11px;
+        }
+
+
+        /* ====================================================
+           TABLES
+           ==================================================== */
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+
+            border-collapse: collapse;
+
+            white-space: nowrap;
+        }
+
+        th {
+            position: sticky;
+            top: 0;
+
+            background: #e9e9e9;
+
+            border-bottom:
+                1px solid #999;
+
+            border-right:
+                1px solid #ccc;
+
+            padding: 8px 9px;
+
+            text-align: right;
+
+            font-size: 11px;
+            text-transform: uppercase;
+
+            user-select: none;
+        }
+
+        th.sortable {
+            cursor: pointer;
+        }
+
+        th.sortable:hover {
+            background: #ded3f5;
+        }
+
+        th.sortable::after {
+            content: " ↕";
+
+            color: #999;
+            font-size: 9px;
+        }
+
+        th.sortable.sort-asc::after {
+            content: " ▲";
+            color: #6d28d9;
+        }
+
+        th.sortable.sort-desc::after {
+            content: " ▼";
+            color: #6d28d9;
+        }
+
+        td {
+            border-bottom:
+                1px solid #ddd;
+
+            border-right:
+                1px solid #eee;
+
+            padding: 7px 9px;
+
+            text-align: right;
+        }
+
+        th:first-child,
+        td:first-child,
+        th:nth-child(2),
+        td:nth-child(2) {
+            text-align: left;
+        }
+
+        tbody tr:hover {
+            background: #f7f3ff;
+        }
+
+        .team {
+            font-weight: 800;
+        }
+
+        .rank {
+            color: #777;
+            width: 35px;
+        }
+
+        .strong {
+            font-weight: 800;
+        }
+
+        .positive {
+            font-weight: 800;
+            color: #3f197d;
+        }
+
+        .muted {
+            color: #777;
+        }
+
+
+        /* ====================================================
+           VIEWS
+           ==================================================== */
+
+        .view {
+            display: none;
+        }
+
+        .view.active {
+            display: block;
+        }
+
+
+        /* ====================================================
+           DIVISION COMBINATIONS
+           ==================================================== */
+
+        .division-grid {
+            display: grid;
+
+            grid-template-columns:
+                repeat(2, 1fr);
+
+            gap: 14px;
+
+            padding: 14px;
+        }
+
+        .division-box {
+            border: 1px solid #ccc;
+        }
+
+        .division-name {
+            background: #eee;
+
+            border-bottom:
+                1px solid #ccc;
+
+            font-weight: 800;
+
+            color: #6d28d9;
+
+            padding: 8px 10px;
+        }
+
+
+        /* ====================================================
+           ERROR
+           ==================================================== */
+
+        .error {
+            background: #ffe5e5;
+
+            border: 1px solid #cc7777;
+
+            padding: 12px;
+
+            margin-bottom: 14px;
+
+            display: none;
+        }
+
+
+        /* ====================================================
+           RESPONSIVE
+           ==================================================== */
+
+        @media (max-width: 900px) {
+
+            .summary-strip {
+                grid-template-columns:
+                    repeat(2, 1fr);
+            }
+
+            .division-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .status {
+                width: 100%;
+                margin-left: 0;
+            }
+        }
+
+    </style>
+</head>
+
+
+<body>
+
+<div class="page">
+
+
+    <!-- ====================================================
+         HEADER
+         ==================================================== -->
+
+    <div class="header">
+
+        <h1 class="title">
+
+            Basewinner
+
+            <span class="purple">
+                Season Simulation Center
+            </span>
+
+        </h1>
+
+        <div class="subtitle">
+
+            2026 MLB Monte Carlo projections:
+            division races, playoff probabilities,
+            seeding, postseason advancement
+            and component ratings.
+
+        </div>
+
+    </div>
+
+
+    <div
+        id="errorBox"
+        class="error"
+    ></div>
+
+
+    <!-- ====================================================
+         TOOLBAR
+         ==================================================== -->
+
+    <div class="toolbar">
+
+        <label for="runDateSelect">
+            Run Date
+        </label>
+
+        <select id="runDateSelect"></select>
+
+
+        <div class="toolbar-divider"></div>
+
+
+        <!-- Main page views -->
+
+        <button
+            class="view-button active"
+            data-view="summary"
+        >
+            Season
+        </button>
+
+        <button
+            class="view-button"
+            data-view="playoffs"
+        >
+            Playoffs
+        </button>
+
+        <button
+            class="view-button"
+            data-view="seeds"
+        >
+            Seeds
+        </button>
+
+        <button
+            class="view-button"
+            data-view="components"
+        >
+            Components
+        </button>
+
+        <button
+            class="view-button"
+            data-view="divisionCombos"
+        >
+            Division 1-2
+        </button>
+
+
+        <div class="toolbar-divider"></div>
+
+
+        <!-- MLB / League / Division -->
+
+        <button
+            class="scope-button active"
+            data-scope="MLB"
+        >
+            MLB
+        </button>
+
+        <button
+            class="scope-button"
+            data-scope="League"
+        >
+            League
+        </button>
+
+        <button
+            class="scope-button"
+            data-scope="Division"
+        >
+            Division
+        </button>
+
+
+        <select
+            id="leagueSelect"
+            class="scope-select"
+        >
+            <option value="AL">
+                AL
+            </option>
+
+            <option value="NL">
+                NL
+            </option>
+        </select>
+
+
+        <select
+            id="divisionSelect"
+            class="scope-select"
+        >
+            <option value="AL East">
+                AL East
+            </option>
+
+            <option value="AL Central">
+                AL Central
+            </option>
+
+            <option value="AL West">
+                AL West
+            </option>
+
+            <option value="NL East">
+                NL East
+            </option>
+
+            <option value="NL Central">
+                NL Central
+            </option>
+
+            <option value="NL West">
+                NL West
+            </option>
+        </select>
+
+
+        <div
+            id="statusText"
+            class="status"
+        >
+            Loading...
+        </div>
+
+    </div>
+
+
+    <!-- ====================================================
+         SUMMARY CARDS
+         ==================================================== -->
+
+    <div class="summary-strip">
+
+
+        <div class="summary-card">
+
+            <div class="summary-label">
+                Simulation Run
+            </div>
+
+            <div
+                id="simulationRun"
+                class="summary-value"
+            >
+                —
+            </div>
+
+        </div>
+
+
+        <div class="summary-card">
+
+            <div class="summary-label">
+                Ratings Snapshot
+            </div>
+
+            <div
+                id="ratingsRun"
+                class="summary-value"
+            >
+                —
+            </div>
+
+        </div>
+
+
+        <div class="summary-card">
+
+            <div class="summary-label">
+                Highest Projected Wins
+            </div>
+
+            <div
+                id="topWins"
+                class="summary-value"
+            >
+                —
+            </div>
+
+        </div>
+
+
+        <div class="summary-card">
+
+            <div class="summary-label">
+                Highest World Series %
+            </div>
+
+            <div
+                id="topWorldSeries"
+                class="summary-value"
+            >
+                —
+            </div>
+
+        </div>
+
+
+    </div>
+
+
+    <!-- ====================================================
+         SEASON SUMMARY
+         ==================================================== -->
+
+    <div
+        id="summary"
+        class="view active"
+    >
+
+        <div class="section">
+
+            <div class="section-header">
+
+                <h2 class="section-title">
+                    Season Projection
+                </h2>
+
+                <div
+                    id="summaryScopeNote"
+                    class="section-note"
+                >
+                    MLB — ranked by projected final wins
+                </div>
+
+            </div>
+
+
+            <div class="table-wrap">
+
+                <table id="summaryTable">
+
+                    <thead>
+
+                    <tr>
+
+                        <th>#</th>
+
+                        <th
+                            class="sortable"
+                            data-key="short_name"
+                            data-type="text"
+                        >
+                            Team
+                        </th>
+
+                        <th
+                            class="sortable"
+                            data-key="division"
+                            data-type="text"
+                        >
+                            Div
+                        </th>
+
+                        <th
+                            class="sortable sort-desc"
+                            data-key="average_wins"
+                            data-type="number"
+                        >
+                            Avg Wins
+                        </th>
+
+                        <th
+                            class="sortable"
+                            data-key="median_wins"
+                            data-type="number"
+                        >
+                            Median
+                        </th>
+
+                        <th
+                            class="sortable"
+                            data-key="wins_10th_pctile"
+                            data-type="number"
+                        >
+                            10th
+                        </th>
+
+                        <th
+                            class="sortable"
+                            data-key="wins_90th_pctile"
+                            data-type="number"
+                        >
+                            90th
+                        </th>
+
+                        <th
+                            class="sortable"
+                            data-key="division_pct"
+                            data-type="number"
+                        >
+                            Division %
+                        </th>
+
+                        <th
+                            class="sortable"
+                            data-key="division_odds"
+                            data-type="number"
+                        >
+                            Division Odds
+                        </th>
+
+                        <th
+                            class="sortable"
+                            data-key="playoff_pct"
+                            data-type="number"
+                        >
+                            Playoff %
+                        </th>
+
+                        <th
+                            class="sortable"
+                            data-key="playoff_odds"
+                            data-type="number"
+                        >
+                            Playoff Odds
+                        </th>
+
+                        <th
+                            class="sortable"
+                            data-key="best_record_pct"
+                            data-type="number"
+                        >
+                            Best Record %
+                        </th>
+
+                        <th
+                            class="sortable"
+                            data-key="worst_record_pct"
+                            data-type="number"
+                        >
+                            Worst Record %
+                        </th>
+
+                        <th
+                            class="sortable"
+                            data-key="rs_per_game"
+                            data-type="number"
+                        >
+                            RS/G
+                        </th>
+
+                        <th
+                            class="sortable"
+                            data-key="ra_per_game"
+                            data-type="number"
+                        >
+                            RA/G
+                        </th>
+
+                    </tr>
+
+                    </thead>
+
+
+                    <tbody id="summaryBody"></tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ====================================================
+         PLAYOFFS
+         ==================================================== -->
+
+    <div
+        id="playoffs"
+        class="view"
+    >
+
+        <div class="section">
+
+            <div class="section-header">
+
+                <h2 class="section-title">
+                    Postseason Advancement
+                </h2>
+
+                <div
+                    id="playoffScopeNote"
+                    class="section-note"
+                >
+                    MLB — probability of winning each postseason round
+                </div>
+
+            </div>
+
+
+            <div class="table-wrap">
+
+                <table id="playoffTable">
+
+                    <thead>
+
+                    <tr>
+
+                        <th>#</th>
+
+                        <th
+                            class="sortable"
+                            data-key="short_name"
+                            data-type="text"
+                        >
+                            Team
+                        </th>
+
+                        <th
+                            class="sortable"
+                            data-key="league"
+                            data-type="text"
+                        >
+                            League
+                        </th>
+
+                        <th
+                            class="sortable"
+                            data-key="win_wild_card_series_pct"
+                            data-type="number"
+                        >
+                            WC Series %
+                        </th>
+
+                        <th
+                            class="sortable"
+                            data-key="win_wild_card_series_odds"
+                            data-type="number"
+                        >
+                            WC Odds
+                        </th>
+
+                        <th
+                            class="sortable"
+                            data-key="win_division_series_pct"
+                            data-type="number"
+                        >
+                            Division Series %
+                        </th>
+
+                        <th
+                            class="sortable"
+                            data-key="win_division_series_odds"
+                            data-type="number"
+                        >
+                            DS Odds
+                        </th>
+
+                        <th
+                            class="sortable"
+                            data-key="win_league_championship_pct"
+                            data-type="number"
+                        >
+                            League %
+                        </th>
+
+                        <th
+                            class="sortable"
+                            data-key="win_league_championship_odds"
+                            data-type="number"
+                        >
+                            League Odds
+                        </th>
+
+                        <th
+                            class="sortable sort-desc"
+                            data-key="win_world_series_pct"
+                            data-type="number"
+                        >
+                            World Series %
+                        </th>
+
+                        <th
+                            class="sortable"
+                            data-key="win_world_series_odds"
+                            data-type="number"
+                        >
+                            WS Odds
+                        </th>
+
+                    </tr>
+
+                    </thead>
+
+
+                    <tbody id="playoffBody"></tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ====================================================
+         SEEDS
+         ==================================================== -->
+
+    <div
+        id="seeds"
+        class="view"
+    >
+
+        <div class="section">
+
+            <div class="section-header">
+
+                <h2 class="section-title">
+                    Playoff Seed Probabilities
+                </h2>
+
+                <div
+                    id="seedScopeNote"
+                    class="section-note"
+                >
+                    MLB — probability of finishing each playoff seed
+                </div>
+
+            </div>
+
+
+            <div class="table-wrap">
+
+                <table id="seedTable">
+
+                    <thead>
+
+                    <tr>
+
+                        <th>#</th>
+
+                        <th
+                            class="sortable"
+                            data-key="short_name"
+                            data-type="text"
+                        >
+                            Team
+                        </th>
+
+                        <th
+                            class="sortable"
+                            data-key="league"
+                            data-type="text"
+                        >
+                            Lg
+                        </th>
+
+                        <th
+                            class="sortable"
+                            data-key="seed_1_pct"
+                            data-type="number"
+                        >
+                            Seed 1
+                        </th>
+
+                        <th
+                            class="sortable"
+                            data-key="seed_2_pct"
+                            data-type="number"
+                        >
+                            Seed 2
+                        </th>
+
+                        <th
+                            class="sortable"
+                            data-key="seed_3_pct"
+                            data-type="number"
+                        >
+                            Seed 3
+                        </th>
+
+                        <th
+                            class="sortable"
+                            data-key="seed_4_pct"
+                            data-type="number"
+                        >
+                            Seed 4
+                        </th>
+
+                        <th
+                            class="sortable"
+                            data-key="seed_5_pct"
+                            data-type="number"
+                        >
+                            Seed 5
+                        </th>
+
+                        <th
+                            class="sortable"
+                            data-key="seed_6_pct"
+                            data-type="number"
+                        >
+                            Seed 6
+                        </th>
+
+                        <th
+                            class="sortable sort-desc"
+                            data-key="playoff_pct"
+                            data-type="number"
+                        >
+                            Playoff %
+                        </th>
+
+                    </tr>
+
+                    </thead>
+
+
+                    <tbody id="seedBody"></tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ====================================================
+         COMPONENT RATINGS
+         ==================================================== -->
+
+    <div
+        id="components"
+        class="view"
+    >
+
+        <div class="section">
+
+            <div class="section-header">
+
+                <h2 class="section-title">
+                    Basewinner Component Ratings
+                </h2>
+
+                <div
+                    id="componentScopeNote"
+                    class="section-note"
+                >
+                    MLB — ratings snapshot used by the simulation
+                </div>
+
+            </div>
+
+
+            <div class="table-wrap">
+
+                <table id="componentTable">
+
+                    <thead>
+
+                    <tr>
+
+                        <th>#</th>
+
+                        <th
+                            class="sortable"
+                            data-key="team"
+                            data-type="text"
+                        >
+                            Team
+                        </th>
+
+                        <th
+                            class="sortable"
+                            data-key="sp_rating"
+                            data-type="number"
+                        >
+                            SP
+                        </th>
+
+                        <th
+                            class="sortable"
+                            data-key="sp_rank"
+                            data-type="number"
+                        >
+                            SP Rank
+                        </th>
+
+                        <th
+                            class="sortable"
+                            data-key="rp_rating"
+                            data-type="number"
+                        >
+                            RP
+                        </th>
+
+                        <th
+                            class="sortable"
+                            data-key="rp_rank"
+                            data-type="number"
+                        >
+                            RP Rank
+                        </th>
+
+                        <th
+                            class="sortable"
+                            data-key="fielding_rating"
+                            data-type="number"
+                        >
+                            Field
+                        </th>
+
+                        <th
+                            class="sortable"
+                            data-key="fielding_rank"
+                            data-type="number"
+                        >
+                            Field Rank
+                        </th>
+
+                        <th
+                            class="sortable"
+                            data-key="off_rating"
+                            data-type="number"
+                        >
+                            Off
+                        </th>
+
+                        <th
+                            class="sortable"
+                            data-key="off_rank"
+                            data-type="number"
+                        >
+                            Off Rank
+                        </th>
+
+                        <th
+                            class="sortable"
+                            data-key="rs_per_game"
+                            data-type="number"
+                        >
+                            RS/G
+                        </th>
+
+                        <th
+                            class="sortable"
+                            data-key="ra_per_game"
+                            data-type="number"
+                        >
+                            RA/G
+                        </th>
+
+                        <th
+                            class="sortable"
+                            data-key="run_diff"
+                            data-type="number"
+                        >
+                            Run Diff
+                        </th>
+
+                        <th
+                            class="sortable sort-asc"
+                            data-key="run_diff_rank"
+                            data-type="number"
+                        >
+                            RD Rank
+                        </th>
+
+                    </tr>
+
+                    </thead>
+
+
+                    <tbody id="componentBody"></tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ====================================================
+         DIVISION COMBINATIONS
+         ==================================================== -->
+
+    <div
+        id="divisionCombos"
+        class="view"
+    >
+
+        <div class="section">
+
+            <div class="section-header">
+
+                <h2 class="section-title">
+                    Division First / Second Combinations
+                </h2>
+
+                <div
+                    id="comboScopeNote"
+                    class="section-note"
+                >
+                    Most likely top-two finishes by division
+                </div>
+
+            </div>
+
+
+            <div
+                id="divisionGrid"
+                class="division-grid"
+            ></div>
+
+        </div>
+
+    </div>
+
+
+</div>
+
+
+<script>
+
+    /* ========================================================
+       STATE
+       ======================================================== */
+
+    let selectedRunDate = null;
+
+    let scopeMode = "MLB";
+    let selectedLeague = "AL";
+    let selectedDivision = "AL East";
+
+
+    let summaryRows = [];
+    let playoffRows = [];
+    let seedRows = [];
+    let componentRows = [];
+    let divisionCombinationRows = [];
+
+
+    const sortState = {
+
+        summaryTable: {
+            key: "average_wins",
+            direction: "desc"
+        },
+
+        playoffTable: {
+            key: "win_world_series_pct",
+            direction: "desc"
+        },
+
+        seedTable: {
+            key: "playoff_pct",
+            direction: "desc"
+        },
+
+        componentTable: {
+            key: "run_diff_rank",
+            direction: "asc"
+        }
+
+    };
+
+
+    /* ========================================================
+       FORMATTING
+       ======================================================== */
+
+    const pct = value => {
+
+        if (
+            value === null ||
+            value === undefined
+        ) {
+            return "—";
+        }
+
+        return (
+            Number(value).toFixed(1)
+            +
+            "%"
+        );
+    };
+
+
+    const num = (
+        value,
+        digits = 1
+    ) => {
+
+        if (
+            value === null ||
+            value === undefined
+        ) {
+            return "—";
+        }
+
+        return Number(value).toFixed(
+            digits
+        );
+    };
+
+
+    const runs = value => {
+
+        if (
+            value === null ||
+            value === undefined
+        ) {
+            return "—";
+        }
+
+        return Number(value).toFixed(2);
+    };
+
+
+    const odds = value => {
+
+        if (
+            value === null ||
+            value === undefined
+        ) {
+            return "—";
+        }
+
+        const n = Number(value);
+
+        /*
+        Probabilities of exactly 100% were represented
+        by a large placeholder negative price.
+        Do not display that to the user.
+        */
+
+        if (n <= -100000) {
+            return "—";
+        }
+
+        if (n > 0) {
+            return "+" + Math.round(n);
+        }
+
+        return Math.round(n);
+    };
+
+
+    /* ========================================================
+       API
+       ======================================================== */
+
+    async function fetchJSON(url) {
+
+        const response =
+            await fetch(url);
+
+        if (!response.ok) {
+
+            throw new Error(
+                `${response.status} ${response.statusText}`
+            );
+        }
+
+        return response.json();
+    }
+
+
+    function apiURL(endpoint) {
+
+        if (!selectedRunDate) {
+            return endpoint;
+        }
+
+        return (
+            endpoint
+            +
+            "?run_date="
+            +
+            encodeURIComponent(
+                selectedRunDate
+            )
+        );
+    }
+
+
+    /* ========================================================
+       ERROR
+       ======================================================== */
+
+    function showError(message) {
+
+        const box =
+            document.getElementById(
+                "errorBox"
+            );
+
+        box.textContent = message;
+
+        box.style.display =
+            "block";
+    }
+
+
+    function clearError() {
+
+        document
+            .getElementById(
+                "errorBox"
+            )
+            .style.display =
+                "none";
+    }
+
+
+    /* ========================================================
+       SCOPE FILTER
+       ======================================================== */
+
+    function getScopeLabel() {
+
+        if (scopeMode === "League") {
+            return selectedLeague;
+        }
+
+        if (scopeMode === "Division") {
+            return selectedDivision;
+        }
+
+        return "MLB";
+    }
+
+
+    function filterRows(rows) {
+
+        if (scopeMode === "MLB") {
+
+            return rows.slice();
+        }
+
+
+        if (scopeMode === "League") {
+
+            return rows.filter(
+                row => {
+
+                    if (row.league) {
+
+                        return (
+                            row.league
+                            ===
+                            selectedLeague
+                        );
+                    }
+
+                    if (row.division) {
+
+                        return (
+                            row.division
+                                .startsWith(
+                                    selectedLeague
+                                )
+                        );
+                    }
+
+                    return false;
+                }
+            );
+        }
+
+
+        return rows.filter(
+            row =>
+                row.division
+                ===
+                selectedDivision
+        );
+    }
+
+
+    /* Component table has no league/division columns.
+       Use the team information from the season summary
+       to determine its scope.
+    */
+
+    function filterComponentRows(rows) {
+
+        if (scopeMode === "MLB") {
+
+            return rows.slice();
+        }
+
+
+        const allowedTeams =
+            new Set(
+
+                filterRows(
+                    summaryRows
+                ).map(
+                    row =>
+                        row.short_name
+                )
+
+            );
+
+
+        return rows.filter(
+            row =>
+                allowedTeams.has(
+                    row.team
+                )
+        );
+    }
+
+
+    /* ========================================================
+       SORTING
+       ======================================================== */
+
+    function sortRows(
+        rows,
+        tableId
+    ) {
+
+        const state =
+            sortState[tableId];
+
+        if (!state) {
+            return rows.slice();
+        }
+
+
+        const sorted =
+            rows.slice();
+
+
+        sorted.sort(
+            (a, b) => {
+
+                const aValue =
+                    a[state.key];
+
+                const bValue =
+                    b[state.key];
+
+
+                if (
+                    aValue === null ||
+                    aValue === undefined
+                ) {
+                    return 1;
+                }
+
+                if (
+                    bValue === null ||
+                    bValue === undefined
+                ) {
+                    return -1;
+                }
+
+
+                let comparison;
+
+
+                if (
+                    typeof aValue === "number"
+                    ||
+                    typeof bValue === "number"
+                ) {
+
+                    comparison =
+                        Number(aValue)
+                        -
+                        Number(bValue);
+
+                } else {
+
+                    comparison =
+                        String(aValue)
+                            .localeCompare(
+                                String(bValue)
+                            );
+                }
+
+
+                return (
+                    state.direction
+                    ===
+                    "asc"
+                )
+                    ? comparison
+                    : -comparison;
+            }
+        );
+
+
+        return sorted;
+    }
+
+
+    function updateSortIndicators(
+        tableId
+    ) {
+
+        const state =
+            sortState[tableId];
+
+
+        const table =
+            document.getElementById(
+                tableId
+            );
+
+
+        table
+            .querySelectorAll(
+                "th.sortable"
+            )
+            .forEach(
+                th => {
+
+                    th.classList.remove(
+                        "sort-asc",
+                        "sort-desc"
+                    );
+
+
+                    if (
+                        th.dataset.key
+                        ===
+                        state.key
+                    ) {
+
+                        th.classList.add(
+                            state.direction
+                            ===
+                            "asc"
+                                ? "sort-asc"
+                                : "sort-desc"
+                        );
+                    }
+                }
+            );
+    }
+
+
+    function installSorting() {
+
+        document
+            .querySelectorAll(
+                "table"
+            )
+            .forEach(
+                table => {
+
+                    const tableId =
+                        table.id;
+
+
+                    if (
+                        !sortState[
+                            tableId
+                        ]
+                    ) {
+                        return;
+                    }
+
+
+                    table
+                        .querySelectorAll(
+                            "th.sortable"
+                        )
+                        .forEach(
+                            th => {
+
+                                th.addEventListener(
+                                    "click",
+                                    () => {
+
+                                        const key =
+                                            th.dataset.key;
+
+
+                                        const state =
+                                            sortState[
+                                                tableId
+                                            ];
+
+
+                                        if (
+                                            state.key
+                                            ===
+                                            key
+                                        ) {
+
+                                            state.direction =
+                                                (
+                                                    state.direction
+                                                    ===
+                                                    "asc"
+                                                )
+                                                    ? "desc"
+                                                    : "asc";
+
+                                        } else {
+
+                                            state.key =
+                                                key;
+
+                                            state.direction =
+                                                (
+                                                    th.dataset.type
+                                                    ===
+                                                    "text"
+                                                )
+                                                    ? "asc"
+                                                    : "desc";
+                                        }
+
+
+                                        updateSortIndicators(
+                                            tableId
+                                        );
+
+                                        renderAll();
+                                    }
+                                );
+                            }
+                        );
+                }
+            );
+    }
+
+
+    /* ========================================================
+       DATE SELECTOR
+       ======================================================== */
+
+    async function loadDates() {
+
+        const data =
+            await fetchJSON(
+                "/api/season/dates"
+            );
+
+
+        const select =
+            document.getElementById(
+                "runDateSelect"
+            );
+
+
+        select.innerHTML = "";
+
+
+        const dates =
+            data.dates || [];
+
+
+        dates
+            .slice()
+            .reverse()
+            .forEach(
+                date => {
+
+                    const option =
+                        document.createElement(
+                            "option"
+                        );
+
+                    option.value =
+                        date;
+
+                    option.textContent =
+                        date;
+
+                    select.appendChild(
+                        option
+                    );
+                }
+            );
+
+
+        if (dates.length) {
+
+            selectedRunDate =
+                dates[
+                    dates.length - 1
+                ];
+
+            select.value =
+                selectedRunDate;
+        }
+    }
+
+
+    /* ========================================================
+       LOAD DATA
+       ======================================================== */
+
+    async function loadSummaryData() {
+
+        const data =
+            await fetchJSON(
+                apiURL(
+                    "/api/season/team-summary"
+                )
+            );
+
+
+        summaryRows =
+            data.teams || [];
+
+
+        document
+            .getElementById(
+                "simulationRun"
+            )
+            .textContent =
+                data.run_date || "—";
+
+
+        document
+            .getElementById(
+                "ratingsRun"
+            )
+            .textContent =
+                data.ratings_run_date
+                ||
+                "—";
+    }
+
+
+    async function loadPlayoffData() {
+
+        const data =
+            await fetchJSON(
+                apiURL(
+                    "/api/season/playoffs"
+                )
+            );
+
+        playoffRows =
+            data.teams || [];
+    }
+
+
+    async function loadSeedData() {
+
+        const data =
+            await fetchJSON(
+                apiURL(
+                    "/api/season/seeds"
+                )
+            );
+
+        seedRows =
+            data.teams || [];
+    }
+
+
+    async function loadComponentData() {
+
+        const data =
+            await fetchJSON(
+                apiURL(
+                    "/api/season/component-ratings"
+                )
+            );
+
+        componentRows =
+            data.teams || [];
+    }
+
+
+    async function loadDivisionCombinationData() {
+
+        const data =
+            await fetchJSON(
+                apiURL(
+                    "/api/season/division-combinations"
+                )
+            );
+
+        divisionCombinationRows =
+            data.combinations || [];
+    }
+
+
+    /* ========================================================
+       SUMMARY RENDER
+       ======================================================== */
+
+    function renderSummary() {
+
+        let rows =
+            filterRows(
+                summaryRows
+            );
+
+
+        rows =
+            sortRows(
+                rows,
+                "summaryTable"
+            );
+
+
+        const tbody =
+            document.getElementById(
+                "summaryBody"
+            );
+
+
+        tbody.innerHTML = "";
+
+
+        rows.forEach(
+            (row, index) => {
+
+                const tr =
+                    document.createElement(
+                        "tr"
+                    );
+
+
+                tr.innerHTML = `
+
+                    <td class="rank">
+                        ${index + 1}
+                    </td>
+
+                    <td class="team">
+                        ${row.short_name}
+                    </td>
+
+                    <td>
+                        ${row.division}
+                    </td>
+
+                    <td class="strong">
+                        ${num(
+                            row.average_wins
+                        )}
+                    </td>
+
+                    <td>
+                        ${num(
+                            row.median_wins
+                        )}
+                    </td>
+
+                    <td>
+                        ${num(
+                            row.wins_10th_pctile
+                        )}
+                    </td>
+
+                    <td>
+                        ${num(
+                            row.wins_90th_pctile
+                        )}
+                    </td>
+
+                    <td class="positive">
+                        ${pct(
+                            row.division_pct
+                        )}
+                    </td>
+
+                    <td>
+                        ${odds(
+                            row.division_odds
+                        )}
+                    </td>
+
+                    <td class="positive">
+                        ${pct(
+                            row.playoff_pct
+                        )}
+                    </td>
+
+                    <td>
+                        ${odds(
+                            row.playoff_odds
+                        )}
+                    </td>
+
+                    <td>
+                        ${pct(
+                            row.best_record_pct
+                        )}
+                    </td>
+
+                    <td>
+                        ${pct(
+                            row.worst_record_pct
+                        )}
+                    </td>
+
+                    <td>
+                        ${runs(
+                            row.rs_per_game
+                        )}
+                    </td>
+
+                    <td>
+                        ${runs(
+                            row.ra_per_game
+                        )}
+                    </td>
+
+                `;
+
+
+                tbody.appendChild(
+                    tr
+                );
+            }
+        );
+
+
+        document
+            .getElementById(
+                "summaryScopeNote"
+            )
+            .textContent =
+                (
+                    getScopeLabel()
+                    +
+                    " — click any column to sort"
+                );
+
+
+        const projected =
+            rows
+                .slice()
+                .sort(
+                    (a, b) =>
+                        Number(
+                            b.average_wins
+                        )
+                        -
+                        Number(
+                            a.average_wins
+                        )
+                );
+
+
+        document
+            .getElementById(
+                "topWins"
+            )
+            .textContent =
+                projected.length
+                    ?
+                    (
+                        projected[0]
+                            .short_name
+                        +
+                        " "
+                        +
+                        num(
+                            projected[0]
+                                .average_wins
+                        )
+                    )
+                    :
+                    "—";
+    }
+
+
+    /* ========================================================
+       PLAYOFF RENDER
+       ======================================================== */
+
+    function renderPlayoffs() {
+
+        let rows =
+            filterRows(
+                playoffRows
+            );
+
+
+        rows =
+            sortRows(
+                rows,
+                "playoffTable"
+            );
+
+
+        const tbody =
+            document.getElementById(
+                "playoffBody"
+            );
+
+
+        tbody.innerHTML = "";
+
+
+        rows.forEach(
+            (row, index) => {
+
+                const tr =
+                    document.createElement(
+                        "tr"
+                    );
+
+
+                tr.innerHTML = `
+
+                    <td class="rank">
+                        ${index + 1}
+                    </td>
+
+                    <td class="team">
+                        ${row.short_name}
+                    </td>
+
+                    <td>
+                        ${row.league}
+                    </td>
+
+                    <td>
+                        ${pct(
+                            row.win_wild_card_series_pct
+                        )}
+                    </td>
+
+                    <td>
+                        ${odds(
+                            row.win_wild_card_series_odds
+                        )}
+                    </td>
+
+                    <td>
+                        ${pct(
+                            row.win_division_series_pct
+                        )}
+                    </td>
+
+                    <td>
+                        ${odds(
+                            row.win_division_series_odds
+                        )}
+                    </td>
+
+                    <td class="positive">
+                        ${pct(
+                            row.win_league_championship_pct
+                        )}
+                    </td>
+
+                    <td>
+                        ${odds(
+                            row.win_league_championship_odds
+                        )}
+                    </td>
+
+                    <td class="positive">
+                        ${pct(
+                            row.win_world_series_pct
+                        )}
+                    </td>
+
+                    <td>
+                        ${odds(
+                            row.win_world_series_odds
+                        )}
+                    </td>
+
+                `;
+
+
+                tbody.appendChild(
+                    tr
+                );
+            }
+        );
+
+
+        document
+            .getElementById(
+                "playoffScopeNote"
+            )
+            .textContent =
+                (
+                    getScopeLabel()
+                    +
+                    " — probability of winning each postseason round"
+                );
+
+
+        const wsRows =
+            rows
+                .slice()
+                .sort(
+                    (a, b) =>
+                        Number(
+                            b.win_world_series_pct
+                        )
+                        -
+                        Number(
+                            a.win_world_series_pct
+                        )
+                );
+
+
+        document
+            .getElementById(
+                "topWorldSeries"
+            )
+            .textContent =
+                wsRows.length
+                    ?
+                    (
+                        wsRows[0]
+                            .short_name
+                        +
+                        " "
+                        +
+                        pct(
+                            wsRows[0]
+                                .win_world_series_pct
+                        )
+                    )
+                    :
+                    "—";
+    }
+
+
+    /* ========================================================
+       SEEDS RENDER
+       ======================================================== */
+
+    function renderSeeds() {
+
+        let rows =
+            filterRows(
+                seedRows
+            );
+
+
+        rows =
+            sortRows(
+                rows,
+                "seedTable"
+            );
+
+
+        const tbody =
+            document.getElementById(
+                "seedBody"
+            );
+
+
+        tbody.innerHTML = "";
+
+
+        rows.forEach(
+            (row, index) => {
+
+                const tr =
+                    document.createElement(
+                        "tr"
+                    );
+
+
+                tr.innerHTML = `
+
+                    <td class="rank">
+                        ${index + 1}
+                    </td>
+
+                    <td class="team">
+                        ${row.short_name}
+                    </td>
+
+                    <td>
+                        ${row.league}
+                    </td>
+
+                    <td>
+                        ${pct(
+                            row.seed_1_pct
+                        )}
+                    </td>
+
+                    <td>
+                        ${pct(
+                            row.seed_2_pct
+                        )}
+                    </td>
+
+                    <td>
+                        ${pct(
+                            row.seed_3_pct
+                        )}
+                    </td>
+
+                    <td>
+                        ${pct(
+                            row.seed_4_pct
+                        )}
+                    </td>
+
+                    <td>
+                        ${pct(
+                            row.seed_5_pct
+                        )}
+                    </td>
+
+                    <td>
+                        ${pct(
+                            row.seed_6_pct
+                        )}
+                    </td>
+
+                    <td class="positive">
+                        ${pct(
+                            row.playoff_pct
+                        )}
+                    </td>
+
+                `;
+
+
+                tbody.appendChild(
+                    tr
+                );
+            }
+        );
+
+
+        document
+            .getElementById(
+                "seedScopeNote"
+            )
+            .textContent =
+                (
+                    getScopeLabel()
+                    +
+                    " — probability of finishing each playoff seed"
+                );
+    }
+
+
+    /* ========================================================
+       COMPONENT RENDER
+       ======================================================== */
+
+    function renderComponents() {
+
+        let rows =
+            filterComponentRows(
+                componentRows
+            );
+
+
+        rows =
+            sortRows(
+                rows,
+                "componentTable"
+            );
+
+
+        const tbody =
+            document.getElementById(
+                "componentBody"
+            );
+
+
+        tbody.innerHTML = "";
+
+
+        rows.forEach(
+            (row, index) => {
+
+                const tr =
+                    document.createElement(
+                        "tr"
+                    );
+
+
+                tr.innerHTML = `
+
+                    <td class="rank">
+                        ${index + 1}
+                    </td>
+
+                    <td class="team">
+                        ${row.team}
+                    </td>
+
+                    <td>
+                        ${num(
+                            row.sp_rating
+                        )}
+                    </td>
+
+                    <td>
+                        ${
+                            row.sp_rank
+                            ??
+                            "—"
+                        }
+                    </td>
+
+                    <td>
+                        ${num(
+                            row.rp_rating
+                        )}
+                    </td>
+
+                    <td>
+                        ${
+                            row.rp_rank
+                            ??
+                            "—"
+                        }
+                    </td>
+
+                    <td>
+                        ${num(
+                            row.fielding_rating
+                        )}
+                    </td>
+
+                    <td>
+                        ${
+                            row.fielding_rank
+                            ??
+                            "—"
+                        }
+                    </td>
+
+                    <td>
+                        ${num(
+                            row.off_rating
+                        )}
+                    </td>
+
+                    <td>
+                        ${
+                            row.off_rank
+                            ??
+                            "—"
+                        }
+                    </td>
+
+                    <td>
+                        ${runs(
+                            row.rs_per_game
+                        )}
+                    </td>
+
+                    <td>
+                        ${runs(
+                            row.ra_per_game
+                        )}
+                    </td>
+
+                    <td class="strong">
+                        ${num(
+                            row.run_diff
+                        )}
+                    </td>
+
+                    <td>
+                        ${
+                            row.run_diff_rank
+                            ??
+                            "—"
+                        }
+                    </td>
+
+                `;
+
+
+                tbody.appendChild(
+                    tr
+                );
+            }
+        );
+
+
+        document
+            .getElementById(
+                "componentScopeNote"
+            )
+            .textContent =
+                (
+                    getScopeLabel()
+                    +
+                    " — ratings snapshot used by simulation"
+                );
+    }
+
+
+    /* ========================================================
+       DIVISION COMBINATIONS
+       ======================================================== */
+
+    function renderDivisionCombinations() {
+
+        let rows =
+            divisionCombinationRows
+                .slice();
+
+
+        if (
+            scopeMode
+            ===
+            "League"
+        ) {
+
+            rows =
+                rows.filter(
+                    row =>
+                        row.division
+                            .startsWith(
+                                selectedLeague
+                            )
+                );
+        }
+
+
+        if (
+            scopeMode
+            ===
+            "Division"
+        ) {
+
+            rows =
+                rows.filter(
+                    row =>
+                        row.division
+                        ===
+                        selectedDivision
+                );
+        }
+
+
+        const divisions = {};
+
+
+        rows.forEach(
+            row => {
+
+                if (
+                    !divisions[
+                        row.division
+                    ]
+                ) {
+
+                    divisions[
+                        row.division
+                    ] = [];
+                }
+
+
+                divisions[
+                    row.division
+                ].push(row);
+            }
+        );
+
+
+        const grid =
+            document.getElementById(
+                "divisionGrid"
+            );
+
+
+        grid.innerHTML = "";
+
+
+        Object
+            .keys(divisions)
+            .sort()
+            .forEach(
+                division => {
+
+                    const divisionRows =
+                        divisions[
+                            division
+                        ]
+                            .slice()
+                            .sort(
+                                (a, b) =>
+                                    Number(
+                                        b.percentage
+                                    )
+                                    -
+                                    Number(
+                                        a.percentage
+                                    )
+                            )
+                            .slice(
+                                0,
+                                10
+                            );
+
+
+                    const box =
+                        document.createElement(
+                            "div"
+                        );
+
+
+                    box.className =
+                        "division-box";
+
+
+                    let html = `
+
+                        <div class="division-name">
+                            ${division}
+                        </div>
+
+                        <div class="table-wrap">
+
+                        <table>
+
+                        <thead>
+
+                        <tr>
+                            <th>1st</th>
+                            <th>2nd</th>
+                            <th>%</th>
+                            <th>Odds</th>
+                        </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                    `;
+
+
+                    divisionRows.forEach(
+                        row => {
+
+                            html += `
+
+                                <tr>
+
+                                    <td class="team">
+                                        ${
+                                            row.first_place_short_name
+                                        }
+                                    </td>
+
+                                    <td class="team">
+                                        ${
+                                            row.second_place_short_name
+                                        }
+                                    </td>
+
+                                    <td class="positive">
+                                        ${pct(
+                                            row.percentage
+                                        )}
+                                    </td>
+
+                                    <td>
+                                        ${odds(
+                                            row.american_odds
+                                        )}
+                                    </td>
+
+                                </tr>
+
+                            `;
+                        }
+                    );
+
+
+                    html += `
+
+                        </tbody>
+                        </table>
+                        </div>
+
+                    `;
+
+
+                    box.innerHTML =
+                        html;
+
+
+                    grid.appendChild(
+                        box
+                    );
+                }
+            );
+
+
+        document
+            .getElementById(
+                "comboScopeNote"
+            )
+            .textContent =
+                (
+                    getScopeLabel()
+                    +
+                    " — most likely top-two finishes"
+                );
+    }
+
+
+    /* ========================================================
+       RENDER EVERYTHING
+       ======================================================== */
+
+    function renderAll() {
+
+        renderSummary();
+
+        renderPlayoffs();
+
+        renderSeeds();
+
+        renderComponents();
+
+        renderDivisionCombinations();
+    }
+
+
+    /* ========================================================
+       LOAD EVERYTHING
+       ======================================================== */
+
+    async function loadAllData() {
+
+        clearError();
+
+
+        document
+            .getElementById(
+                "statusText"
+            )
+            .textContent =
+                "Loading...";
+
+
+        try {
+
+            await Promise.all([
+
+                loadSummaryData(),
+
+                loadPlayoffData(),
+
+                loadSeedData(),
+
+                loadComponentData(),
+
+                loadDivisionCombinationData()
+
+            ]);
+
+
+            renderAll();
+
+
+            document
+                .getElementById(
+                    "statusText"
+                )
+                .textContent =
+                    "Loaded";
+
+
+        } catch (error) {
+
+            console.error(error);
+
+
+            showError(
+                "Unable to load season simulation data: "
+                +
+                error.message
+            );
+
+
+            document
+                .getElementById(
+                    "statusText"
+                )
+                .textContent =
+                    "Error";
+        }
+    }
+
+
+    /* ========================================================
+       VIEW BUTTONS
+       ======================================================== */
+
+    document
+        .querySelectorAll(
+            ".view-button"
+        )
+        .forEach(
+            button => {
+
+                button.addEventListener(
+                    "click",
+                    () => {
+
+                        document
+                            .querySelectorAll(
+                                ".view-button"
+                            )
+                            .forEach(
+                                btn =>
+                                    btn.classList.remove(
+                                        "active"
+                                    )
+                            );
+
+
+                        document
+                            .querySelectorAll(
+                                ".view"
+                            )
+                            .forEach(
+                                view =>
+                                    view.classList.remove(
+                                        "active"
+                                    )
+                            );
+
+
+                        button.classList.add(
+                            "active"
+                        );
+
+
+                        document
+                            .getElementById(
+                                button.dataset.view
+                            )
+                            .classList.add(
+                                "active"
+                            );
+                    }
+                );
+            }
+        );
+
+
+    /* ========================================================
+       SCOPE BUTTONS
+       ======================================================== */
+
+    document
+        .querySelectorAll(
+            ".scope-button"
+        )
+        .forEach(
+            button => {
+
+                button.addEventListener(
+                    "click",
+                    () => {
+
+                        scopeMode =
+                            button.dataset.scope;
+
+
+                        document
+                            .querySelectorAll(
+                                ".scope-button"
+                            )
+                            .forEach(
+                                btn =>
+                                    btn.classList.remove(
+                                        "active"
+                                    )
+                            );
+
+
+                        button.classList.add(
+                            "active"
+                        );
+
+
+                        document
+                            .getElementById(
+                                "leagueSelect"
+                            )
+                            .classList.remove(
+                                "active"
+                            );
+
+
+                        document
+                            .getElementById(
+                                "divisionSelect"
+                            )
+                            .classList.remove(
+                                "active"
+                            );
+
+
+                        if (
+                            scopeMode
+                            ===
+                            "League"
+                        ) {
+
+                            document
+                                .getElementById(
+                                    "leagueSelect"
+                                )
+                                .classList.add(
+                                    "active"
+                                );
+                        }
+
+
+                        if (
+                            scopeMode
+                            ===
+                            "Division"
+                        ) {
+
+                            document
+                                .getElementById(
+                                    "divisionSelect"
+                                )
+                                .classList.add(
+                                    "active"
+                                );
+                        }
+
+
+                        renderAll();
+                    }
+                );
+            }
+        );
+
+
+    document
+        .getElementById(
+            "leagueSelect"
+        )
+        .addEventListener(
+            "change",
+            event => {
+
+                selectedLeague =
+                    event.target.value;
+
+                renderAll();
+            }
+        );
+
+
+    document
+        .getElementById(
+            "divisionSelect"
+        )
+        .addEventListener(
+            "change",
+            event => {
+
+                selectedDivision =
+                    event.target.value;
+
+                renderAll();
+            }
+        );
+
+
+    /* ========================================================
+       RUN DATE
+       ======================================================== */
+
+    document
+        .getElementById(
+            "runDateSelect"
+        )
+        .addEventListener(
+            "change",
+            event => {
+
+                selectedRunDate =
+                    event.target.value;
+
+                loadAllData();
+            }
+        );
+
+
+    /* ========================================================
+       INITIALIZE
+       ======================================================== */
+
+    async function initialize() {
+
+        try {
+
+            installSorting();
+
+            await loadDates();
+
+            await loadAllData();
+
+        } catch (error) {
+
+            console.error(error);
+
+
+            showError(
+                "Unable to initialize dashboard: "
+                +
+                error.message
+            );
+        }
+    }
+
+
+    initialize();
+
+</script>
+
+</body>
+</html>

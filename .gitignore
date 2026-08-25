@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.pyc
+
+# Virtual / local env
+.env
+
+# Excel temp files
+~$*.xlsx
+
+# Local database dumps
+season_tables.sql
+season_tables_data.sql
+
+# Simulation outputs
+outputs/
+
+# Local working spreadsheets / CSV inputs
+*.xlsx
+season_component_ratings.csv
+team_win_totals_2026.csv
